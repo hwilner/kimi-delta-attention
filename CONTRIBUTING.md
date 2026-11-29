@@ -50,6 +50,9 @@ All tests run on synthetic/random data — no dataset downloads needed.
 - Fill out the PR template sections; keep the "Task key" comment intact.
 - CI-equivalent bar (run locally before pushing): `pytest tests/` passes, and
   any new module has at least one synthetic-data test.
+- The Phase 4 work is a chain of stacked PRs; its merge-time companion is
+  [`docs/REBASE_CHECKLIST.md`](docs/REBASE_CHECKLIST.md) (stack scope, merge
+  order, and the follow-ups that land with the rebase).
 
 ## Integrity rules
 
