@@ -1,11 +1,15 @@
 # Rebase checklist: Phase 4 PR stack
 
-The Phase 4 / standalone work is a chain of stacked PRs (#39, #43–#64), each
+The Phase 4 / standalone work is a chain of stacked PRs (#39, #43–#66), each
 branched from the previous PR's branch while `main` kept moving. This file is
 the merge-time companion: it records what the stack touches, what `main`
 changed underneath it, and the follow-ups that must land together with the
-rebase. Everything below was verified by diffing the trees on 2026-11-29
-(stack tip `eb5deb5` vs `main` `87f08f4` vs stack root `b7f7356`).
+rebase. The merge analysis below was verified by diffing the trees on
+2026-11-29 (stack tip `eb5deb5` vs `main` `87f08f4` vs stack root `b7f7356`)
+and re-verified on 2026-12-04: `main` is unchanged at `87f08f4`, and the two
+PRs added since (#65 — this checklist — and #66 — board ready-table sync) are
+docs/tests-only, so the two-pre-existing-files scope still holds (stack tip
+`fdb51e9`).
 
 Status: PENDING — this tree does not yet contain main's chunkwise/precision/
 benchmark work (`kda/chunkwise.py` is absent). When the rebase lands, update
@@ -43,9 +47,40 @@ Only two pre-existing files — everything else in the stack is newly added:
 
 ## Merge order
 
-Merge the stack oldest-first (#39, then #43 through #64). Each PR's base is
+Merge the stack oldest-first (#39, then #43 through #66). Each PR's base is
 the previous PR's branch, so after every merge the next PR must be
 re-targeted onto the new tip (or the remaining chain rebased in one pass).
+There are no PRs numbered #40–#42 in the chain — it goes #39 → #43.
+
+| PR | Branch | Lands |
+|---|---|---|
+| #39 | `research/phase4-interface-tasks` | #26/#35: variant interface + registry; key-collision/overwrite task generators |
+| #43 | `research/phase4-kda-rls-lite` | #36: KDA-RLS-lite (evidence-modulated beta) |
+| #44 | `research/phase4-precision-gated` | #33: diagonal precision-gated KDA |
+| #45 | `research/phase4-diagnostics` | #27: state/gate diagnostics |
+| #46 | `research/phase4-reference-baselines` | #37: GDN-2 + EDA reference baselines |
+| #47 | `research/phase4-calibration` | #28: calibration experiment |
+| #48 | `research/phase4-hybrid-routing` | #38: adaptive hybrid-routing prototype |
+| #49 | `research/phase4-results-report` | #34: results report + pre-registered configs |
+| #50 | `research/phase4-calibration-robustness` | calibration robustness grid (extends #28) |
+| #51 | `research/phase4-precision-gated-ablation` | precision-gated hyperparameter ablation (extends #33) |
+| #52 | `research/phase4-routing-robustness` | routing robustness grid (extends #38) |
+| #53 | `research/phase4-report-consistency` | cross-experiment report consistency checker |
+| #54 | `research/phase4-rls-lite-ablation` | RLS-lite hyperparameter ablation (extends #36) |
+| #55 | `research/phase4-report-consistency-rls` | checker covers the RLS-lite default cell |
+| #56 | `research/phase4-report-ablation-section` | ablation grids folded into the report |
+| #57 | `research/phase4-report-table-audit` | audit for the remaining report tables |
+| #58 | `research/phase4-report-regime-grids` | #50/#52 regime grids folded into the report |
+| #59 | `research/phase4-score-quantization` | score quantization for cross-build reproduction |
+| #60 | `research/phase4-examples-index` | `examples/README.md` index + sync guards |
+| #61 | `research/phase4-project-board-links` | board links to the examples index and the report |
+| #62 | `research/phase0-memory-walkthrough` | #17: memory/latency walkthrough example |
+| #63 | `research/phase0-api-reference` | #18: `docs/API_REFERENCE.md` |
+| #64 | `research/phase0-pyproject-packaging` | #16: `pyproject.toml` + centralized pytest config |
+| #65 | `research/phase4-rebase-checklist` | this checklist + #18 board status fix |
+| #66 | `research/phase4-board-ready-table-sync` | PROJECT.md ready-table sync + board guards |
+
+New stacked PRs should append their row here so the map stays current.
 
 ## Follow-ups that land with the rebase
 

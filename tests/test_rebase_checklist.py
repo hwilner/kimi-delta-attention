@@ -6,6 +6,7 @@ packaging guards). The checklist records them for the maintainer; these
 tests keep the checklist honest and act as tripwires once the rebase lands.
 """
 
+import re
 from pathlib import Path
 
 import pytest
@@ -74,3 +75,71 @@ def test_benchmark_example_indexed_when_present():
             "examples/benchmark.py exists but is not indexed in "
             "examples/README.md — see docs/REBASE_CHECKLIST.md follow-up 1"
         )
+
+
+def _merge_order_section():
+    """The checklist's ``## Merge order`` section, up to the next heading."""
+    text = _text()
+    m = re.search(r"^## Merge order\n(.*?)(?=^## |\Z)", text, re.S | re.M)
+    assert m, "checklist lost its '## Merge order' section"
+    return m.group(1)
+
+
+def _merge_order_rows():
+    """(PR number, branch) pairs from the merge-order table, in row order."""
+    rows = []
+    for line in _merge_order_section().splitlines():
+        m = re.match(r"\|\s*#(\d+)\s*\|\s*`([^`]+)`\s*\|", line)
+        if m:
+            rows.append((int(m.group(1)), m.group(2)))
+    return rows
+
+
+def test_merge_order_table_matches_prose_range():
+    """Every prose PR range must end at the merge-order table's last PR —
+    the intro's '(#39, #43-#NN)' and the section's '#43 through #NN'."""
+    rows = _merge_order_rows()
+    assert rows, "merge-order table has no PR rows"
+    last = max(pr for pr, _ in rows)
+    intro = re.search(r"\(#39, #43\S+#(\d+)\)", _text())
+    assert intro, "checklist intro lost its '(#39, #43–#NN)' stack range"
+    through = re.search(r"#43 through #(\d+)", _merge_order_section())
+    assert through, "merge-order prose lost its '#43 through #NN' range"
+    assert int(intro.group(1)) == last, (
+        f"intro range ends at #{intro.group(1)} but the merge-order table's "
+        f"last PR is #{last} — update one of them"
+    )
+    assert int(through.group(1)) == last, (
+        f"merge-order prose ends at #{through.group(1)} but the table's "
+        f"last PR is #{last} — update one of them"
+    )
+
+
+def test_merge_order_table_is_contiguous_sorted_and_unique():
+    """The table is the full chain: #39, then #43..NN with no gaps, no
+    duplicates, ascending merge order."""
+    prs = [pr for pr, _ in _merge_order_rows()]
+    assert prs, "merge-order table has no PR rows"
+    assert prs == sorted(prs), "merge-order rows are not in ascending order"
+    assert len(prs) == len(set(prs)), "a PR appears twice in the merge order"
+    expected = [39] + list(range(43, max(prs) + 1))
+    assert prs == expected, (
+        f"merge-order table skips PRs: expected {expected}, found {prs} — "
+        "either a stacked PR forgot to append its row, or the chain changed"
+    )
+
+
+def test_merge_order_rows_name_research_branches():
+    """Every merge-order row names the ``research/`` branch that carries it,
+    and the documented #40-#42 gap note survives."""
+    rows = _merge_order_rows()
+    assert rows, "merge-order table has no PR rows"
+    for pr, branch in rows:
+        assert branch.startswith("research/"), (
+            f"merge-order row for #{pr} names {branch!r}, not a research/* "
+            "branch"
+        )
+    assert "#40" in _merge_order_section(), (
+        "merge-order section dropped the note that no PRs #40-#42 exist "
+        "(the chain goes #39 -> #43)"
+    )
