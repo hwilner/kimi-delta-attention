@@ -1,15 +1,16 @@
 # Rebase checklist: Phase 4 PR stack
 
-The Phase 4 / standalone work is a chain of stacked PRs (#39, #43–#66), each
+The Phase 4 / standalone work is a chain of stacked PRs (#39, #43–#67), each
 branched from the previous PR's branch while `main` kept moving. This file is
 the merge-time companion: it records what the stack touches, what `main`
 changed underneath it, and the follow-ups that must land together with the
 rebase. The merge analysis below was verified by diffing the trees on
-2026-11-29 (stack tip `eb5deb5` vs `main` `87f08f4` vs stack root `b7f7356`)
-and re-verified on 2026-12-04: `main` is unchanged at `87f08f4`, and the two
-PRs added since (#65 — this checklist — and #66 — board ready-table sync) are
-docs/tests-only, so the two-pre-existing-files scope still holds (stack tip
-`fdb51e9`).
+2026-11-29 (stack tip `eb5deb5` vs `main` `87f08f4` vs stack root `b7f7356`),
+re-verified on 2026-12-04 (stack tip `fdb51e9`), and re-verified again on
+2026-12-05: `main` is unchanged at `87f08f4`, and the three PRs added since
+(#65 — this checklist —, #66 — board ready-table sync —, and #67 —
+merge-order table + guards) are docs/tests-only, so the
+two-pre-existing-files scope still holds (stack tip `e2b6a54`).
 
 Status: PENDING — this tree does not yet contain main's chunkwise/precision/
 benchmark work (`kda/chunkwise.py` is absent). When the rebase lands, update
@@ -47,7 +48,7 @@ Only two pre-existing files — everything else in the stack is newly added:
 
 ## Merge order
 
-Merge the stack oldest-first (#39, then #43 through #66). Each PR's base is
+Merge the stack oldest-first (#39, then #43 through #67). Each PR's base is
 the previous PR's branch, so after every merge the next PR must be
 re-targeted onto the new tip (or the remaining chain rebased in one pass).
 There are no PRs numbered #40–#42 in the chain — it goes #39 → #43.
@@ -79,8 +80,11 @@ There are no PRs numbered #40–#42 in the chain — it goes #39 → #43.
 | #64 | `research/phase0-pyproject-packaging` | #16: `pyproject.toml` + centralized pytest config |
 | #65 | `research/phase4-rebase-checklist` | this checklist + #18 board status fix |
 | #66 | `research/phase4-board-ready-table-sync` | PROJECT.md ready-table sync + board guards |
+| #67 | `research/phase4-rebase-checklist-merge-order` | this merge-order table + stack-map guards |
 
-New stacked PRs should append their row here so the map stays current.
+New stacked PRs should append their row here so the map stays current. Every
+issue the board marks "(in progress)" must be named in the "Lands" column of
+some row — `tests/test_rebase_checklist.py` enforces it.
 
 ## Follow-ups that land with the rebase
 

@@ -143,3 +143,47 @@ def test_merge_order_rows_name_research_branches():
         "merge-order section dropped the note that no PRs #40-#42 exist "
         "(the chain goes #39 -> #43)"
     )
+
+
+PROJECT_MD = REPO_ROOT / "docs" / "PROJECT.md"
+
+
+def _in_progress_issues():
+    """Issue numbers whose PROJECT.md board row is marked '(in progress)'."""
+    text = PROJECT_MD.read_text(encoding="utf-8")
+    issues = set()
+    for line in text.splitlines():
+        if "(in progress)" not in line:
+            continue
+        m = re.match(r"\|\s*#(\d+)\s*\|", line)
+        if m:
+            issues.add(int(m.group(1)))
+    return issues
+
+
+def _merge_order_lands_issues():
+    """Issue numbers named in the merge-order table's 'Lands' column only
+    (the PR-number and branch cells are excluded)."""
+    lands = set()
+    for line in _merge_order_section().splitlines():
+        cells = [c.strip() for c in line.split("|")]
+        # "| #39 | `branch` | lands |" -> cells[3] is the Lands column
+        if len(cells) >= 4 and re.fullmatch(r"#\d+", cells[1]):
+            lands.update(int(n) for n in re.findall(r"#(\d+)", cells[3]))
+    return lands
+
+
+def test_merge_order_covers_in_progress_issues():
+    """Cross-doc consistency: every issue the PROJECT.md board marks
+    '(in progress)' must appear in the merge-order table's 'Lands' column —
+    an in-progress card without a stacked PR (or a PR missing from the map)
+    means one of the two files is stale."""
+    in_progress = _in_progress_issues()
+    assert in_progress, "PROJECT.md board marks no issues in progress"
+    lands = _merge_order_lands_issues()
+    missing = sorted(in_progress - lands)
+    assert not missing, (
+        f"board marks {missing} in progress but the merge-order table never "
+        "names them in its 'Lands' column — either the board is stale or a "
+        "stacked PR forgot to append its row"
+    )
