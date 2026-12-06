@@ -145,6 +145,21 @@ def test_merge_order_rows_name_research_branches():
     )
 
 
+def test_merge_order_branch_names_unique():
+    """No two merge-order rows may name the same branch — a duplicated
+    branch means a row was copy-pasted without updating (or two PRs were
+    cut from the same tip), and the map would send both to one branch.
+    PR-number uniqueness is checked separately; this is the branch side."""
+    rows = _merge_order_rows()
+    assert rows, "merge-order table has no PR rows"
+    branches = [branch for _, branch in rows]
+    dupes = sorted({b for b in branches if branches.count(b) > 1})
+    assert not dupes, (
+        f"merge-order table names branch(es) {dupes} on more than one row — "
+        "each stacked PR carries its own research/* branch"
+    )
+
+
 PROJECT_MD = REPO_ROOT / "docs" / "PROJECT.md"
 
 
