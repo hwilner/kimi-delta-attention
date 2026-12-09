@@ -1,6 +1,6 @@
 # Rebase checklist: Phase 4 PR stack
 
-The Phase 4 / standalone work is a chain of stacked PRs (#39, #43–#68), each
+The Phase 4 / standalone work is a chain of stacked PRs (#39, #43–#69), each
 branched from the previous PR's branch while `main` kept moving. This file is
 the merge-time companion: it records what the stack touches, what `main`
 changed underneath it, and the follow-ups that must land together with the
@@ -14,7 +14,10 @@ two-pre-existing-files scope still holds (stack tip `e2b6a54`). Re-verified
 once more on 2026-12-06: `main` is still `87f08f4`, and the PR added since —
 #68 (#67's merge-order row + the board-to-map coverage guard) — is likewise
 docs/tests-only, so the scope statement continues to hold (stack tip
-`4c86e90`).
+`4c86e90`). Re-verified once more on 2026-12-09: `main` is still `87f08f4`,
+and the PR added since — #69 (#68's merge-order row + the branch-uniqueness
+guard) — is likewise docs/tests-only, so the scope statement continues to
+hold (stack tip `4e10848`).
 
 Status: PENDING — this tree does not yet contain main's chunkwise/precision/
 benchmark work (`kda/chunkwise.py` is absent). When the rebase lands, update
@@ -52,7 +55,7 @@ Only two pre-existing files — everything else in the stack is newly added:
 
 ## Merge order
 
-Merge the stack oldest-first (#39, then #43 through #68). Each PR's base is
+Merge the stack oldest-first (#39, then #43 through #69). Each PR's base is
 the previous PR's branch, so after every merge the next PR must be
 re-targeted onto the new tip (or the remaining chain rebased in one pass).
 There are no PRs numbered #40–#42 in the chain — it goes #39 → #43.
@@ -86,11 +89,14 @@ There are no PRs numbered #40–#42 in the chain — it goes #39 → #43.
 | #66 | `research/phase4-board-ready-table-sync` | PROJECT.md ready-table sync + board guards |
 | #67 | `research/phase4-rebase-checklist-merge-order` | this merge-order table + stack-map guards |
 | #68 | `research/phase4-checklist-pr67-row-coverage-guard` | merge-order row for #67 + board-to-map coverage guard |
+| #69 | `research/phase4-checklist-pr68-row-branch-unique` | merge-order row for #68 + Lands-column live-card guard |
 
 New stacked PRs should append their row here so the map stays current. Every
 issue the board marks "(in progress)" must be named in the "Lands" column of
-some row, and each row must name a branch distinct from every other row —
-`tests/test_rebase_checklist.py` enforces both.
+some row, every issue the "Lands" column names (other than stacked PR
+numbers, which the table legitimately references) must be a live in-progress
+board card, and each row must name a branch distinct from every other row —
+`tests/test_rebase_checklist.py` enforces all three.
 
 ## Follow-ups that land with the rebase
 

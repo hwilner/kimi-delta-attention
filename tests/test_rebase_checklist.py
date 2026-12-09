@@ -202,3 +202,25 @@ def test_merge_order_covers_in_progress_issues():
         "names them in its 'Lands' column — either the board is stale or a "
         "stacked PR forgot to append its row"
     )
+
+
+def test_merge_order_lands_issues_are_live_board_cards():
+    """Reverse direction of the coverage guard: every issue number named in
+    the 'Lands' column that is not itself a stacked PR in the table must be
+    a live board card marked '(in progress)' — otherwise the map points at a
+    closed or non-existent card. PR numbers are legitimate Lands references
+    too (rows reference e.g. #50/#52 for their regime grids), so table rows
+    are excluded; together with the coverage guard above this pins the two
+    files to agree exactly on the live in-progress set."""
+    rows = _merge_order_rows()
+    assert rows, "merge-order table has no PR rows"
+    prs = {pr for pr, _ in rows}
+    in_progress = _in_progress_issues()
+    assert in_progress, "PROJECT.md board marks no issues in progress"
+    lands = _merge_order_lands_issues()
+    dangling = sorted(n for n in lands - prs if n not in in_progress)
+    assert not dangling, (
+        f"merge-order 'Lands' column names {dangling}, which the PROJECT.md "
+        "board does not mark '(in progress)' — either the reference is stale "
+        "or the board row lost its status"
+    )
