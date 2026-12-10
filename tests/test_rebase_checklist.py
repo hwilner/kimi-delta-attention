@@ -224,3 +224,61 @@ def test_merge_order_lands_issues_are_live_board_cards():
         "board does not mark '(in progress)' — either the reference is stale "
         "or the board row lost its status"
     )
+
+
+def _merge_order_full_rows():
+    """(PR number, branch, Lands cell) triples from the merge-order table."""
+    rows = []
+    for line in _merge_order_section().splitlines():
+        cells = [c.strip() for c in line.split("|")]
+        # "| #39 | `branch` | lands |" -> cells[1..3]
+        if (
+            len(cells) >= 4
+            and re.fullmatch(r"#\d+", cells[1])
+            and re.fullmatch(r"`[^`]+`", cells[2])
+        ):
+            rows.append((int(cells[1][1:]), cells[2][1:-1], cells[3]))
+    return rows
+
+
+def test_maintenance_rows_describe_their_branch_slug():
+    """Self-referential maintenance rows: a branch named
+    ``research/phase4-checklist-prNN-row-<slug>`` belongs to the PR that
+    appends the merge-order row for #NN, so its Lands cell must say
+    "merge-order row for #NN" and mention every distinctive word of the
+    branch's <slug> — a mismatch means the row was appended for the wrong
+    PR or describes the wrong guard (copy-paste drift)."""
+    rows = _merge_order_full_rows()
+    assert rows, "merge-order table has no PR rows"
+    checked = 0
+    for pr, branch, lands in rows:
+        marker = re.search(r"-pr(\d+)-row(?:-|$)", branch)
+        if not marker:
+            continue
+        checked += 1
+        nn = int(marker.group(1))
+        assert f"merge-order row for #{nn}" in lands, (
+            f"row for #{pr} (branch {branch!r}) must say 'merge-order row "
+            f"for #{nn}' in its Lands cell, found {lands!r}"
+        )
+        slug_words = {
+            w
+            for w in re.split(r"[^a-z0-9]+", branch[marker.end():].lower())
+            if len(w) >= 4 and w != "guard"
+        }
+        lands_words = set(re.split(r"[^a-z0-9]+", lands.lower()))
+        missing = sorted(
+            w
+            for w in slug_words
+            if not any(lw.startswith(w[:4]) for lw in lands_words)
+        )
+        assert not missing, (
+            f"row for #{pr}: Lands cell {lands!r} does not mention "
+            f"{missing} from its branch slug {branch[marker.end()]!r} — the "
+            "row describes something other than what its branch carries"
+        )
+    assert checked, (
+        "no research/*-prNN-row-* maintenance branches in the merge-order "
+        "table — the self-referential row convention changed, so this guard "
+        "silently checks nothing"
+    )
