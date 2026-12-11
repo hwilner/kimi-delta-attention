@@ -37,6 +37,25 @@ synthetic data; it has not been trained or benchmarked against any of these task
 - **6× faster decoding** at 1M token contexts
 - **Superior performance** on MMLU-Pro, RULER, and RL-style benchmarks
 
+## 📖 Introduction
+
+Kimi Delta Attention is a linear-attention mechanism in the DeltaNet lineage: the recurrent state `S` is an online associative memory updated by a delta rule, and KDA's refinement is replacing Gated DeltaNet's scalar decay with **per-channel diagonal decay** `Diag(α_t)`. This repository is a clean, educational reimplementation of the mechanism from the Kimi Linear paper, validated on synthetic data only — and the substrate for a research programme that treats `S` as an exactly interpretable data structure to be read, edited, erased, and attributed at inference time. The full introduction is in [docs/INTRODUCTION.md](docs/INTRODUCTION.md).
+
+## 🗺️ Extended Introduction
+
+[docs/EXTENDED_INTRODUCTION.md](docs/EXTENDED_INTRODUCTION.md) develops the background in depth: from additive linear attention through the delta rule and Gated DeltaNet to KDA's diagonal gating, the test-time-regression view of the state as an online least-squares associative memory, and the delta-state-surgery research gap (no published work reads out, edits, erases, or channel-attributes a delta-rule recurrent state at inference time). The phase rationale and roadmap diagram are in [docs/ROADMAP.md](docs/ROADMAP.md); the concept figure (source and rendering) lives in [docs/figures/](docs/figures/).
+
+## 🔬 Materials and Methods
+
+- **Implementation.** Pure-PyTorch reference code in `kda/`: the sequential recurrence (`core.py`), an algebraically identical chunkwise DPLR parallel form (`chunkwise.py`, WY representation with log-space cumulative decays), low-precision state utilities (`precision.py`), and the full multi-head layer (`attention.py`). All public modules carry Google-style docstrings.
+- **Validation.** 44 synthetic-data unit/integration tests in `tests/`: exact sequential↔chunkwise parity, padding no-op invariants, gradient flow, and packaging/doc consistency. Methodology in [docs/TESTING.md](docs/TESTING.md); the automated verification record is [results.md](results.md).
+- **Experiment standards.** Task-family selection rules, bootstrap confidence intervals, and pre-registration requirements are fixed in [docs/METHODS.md](docs/METHODS.md); integrity rules (honest negatives, pre-registered metrics, synthetic scope, citations) in [CONTRIBUTING.md](CONTRIBUTING.md).
+- **Plan.** All planned work is tracked as atomic GitHub issues with size tags, acceptance criteria, and explicit *Depends on / Blocked by* notes, mirrored in [docs/PROJECT.md](docs/PROJECT.md); phases and exit criteria in [docs/ROADMAP.md](docs/ROADMAP.md).
+
+## 📈 Results
+
+Reported results live in [docs/RESULTS.md](docs/RESULTS.md), a paper-style register of captioned tables: the completed software-verification results today, plus pre-registered captioned shell tables for the Phase 1 capacity curves and systems benchmarks, Phase 2 readout fidelity, Phase 3 delta-state-surgery metrics, and Phase 4 calibration results — each gated on its tracking issues. Per the integrity rules, negative and flat results are reported, not suppressed; the automated test-run record remains [results.md](results.md).
+
 ## 📁 Repository Structure
 
 ```
@@ -172,6 +191,7 @@ For production use, consider the official [FLA implementation](https://github.co
 - [Architecture Deep Dive](docs/ARCHITECTURE.md) - Detailed explanation of KDA mechanism
 - [Chunkwise DPLR Formulation](docs/CHUNKWISE.md) - Parallel scan derivation and numerical stability
 - [Testing Methodology](docs/TESTING.md) - How we validate the implementation
+- [Results Register](docs/RESULTS.md) - Paper-style results tables: completed verification + pre-registered experiment shells
 - [Project Board](docs/PROJECT.md) - Roadmap, issue cards, dependencies, and contribution paths
 - [Live Contribution Board](https://github.com/users/hwilner/projects/8) - Ready, blocked, in-progress, and completed work
 - [Examples](examples/) - Usage examples and benchmarks
