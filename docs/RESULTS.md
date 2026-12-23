@@ -11,7 +11,7 @@ closed.
 
 ## Completed results
 
-**Table 1. Research-programme component status** (as of 2026-12-11).
+**Table 1. Research-programme component status** (as of 2026-12-23).
 
 | Component | Status | Evidence | Tracking |
 |---|---|---|---|
@@ -32,6 +32,7 @@ synthetic data, CPU-only).
 |---|---|---|---|---|
 | 2026-11-02 | `pytest -q` | 44 passed, 0 failed, 0 skipped (8.0 s) | Python 3.11, CPU | `results.md` (automated record) |
 | 2026-12-11 | `pytest tests/ -q` | 44 passed, 0 failed, 0 skipped (2.5 s) | Python 3.12, torch 2.8.0, CPU | this register (standards-programme audit run, clean-room reconstruction of `main` @ 87f08f4) |
+| 2026-12-23 | `pytest tests/ -q` | 44 passed, 0 failed, 0 skipped (2.5 s) | Python 3.12, torch 2.8.0, CPU | this register (standards-programme audit run, clean-room reconstruction of `main` @ fb14e88; 13/13 suite-relevant tracked files bit-identical to committed blobs by git hash-object parity, plus `compileall` clean) |
 
 What Table 2 establishes: the code is internally consistent — shapes, exact
 sequential↔chunkwise parity, padding no-op invariants, gradient flow, and
