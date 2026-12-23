@@ -52,6 +52,34 @@ testing and evidence rules in `CONTRIBUTING.md`.
 | #14 | Capacity/interference curve: linear vs DeltaNet vs Gated DeltaNet vs KDA editability comparison | S | #6, #10 |
 | #15 | Results report against pre-registered metrics with honest negatives | S | #11, #12, #13, #14 |
 
+## Epic: Phase 4 — Precision-Gated / Kalman Delta Attention research track (#25)
+
+Owner-tracked research track (prototype cards are assigned to the maintainer).
+Dependencies below mirror the issue bodies and the epic's implementation
+cadence (#26 → #35 → #36 → #33 → #27 → #28/#38 → #34); the results gate is
+fixed in `docs/RESULTS.md` Table 7: prototypes #26, #35, #36, #33, #37 feed
+experiments #28/#38, and report #34 closes the track.
+
+| Issue | Title | Size | Blocked by |
+|---|---|---|---|
+| #26 | Shared delta-memory variant interface and registry | S | — (ready; first in epic cadence) |
+| #35 | Key-collision and overwrite synthetic task generators | S | — (ready; reusable by Phase 1 #4 and Phase 3 edit cards) |
+| #36 | KDA-RLS-lite prototype with evidence-modulated beta | S | cadence: #26, #35 (epic #25) |
+| #33 | Diagonal precision-gated KDA prototype | S | cadence: #36 (epic #25) |
+| #27 | State/gate diagnostics for memory capacity and uncertainty experiments | S | cadence: #33 (epic #25); builds on #7 |
+| #37 | GDN-2 and EDA reference baselines for comparison | S | — (comparison track; registers in the #26 interface) |
+| #28 | Calibration experiment: predicted uncertainty vs recall failure | S | #26, #35, #36, #33, #37 (results gate) |
+| #38 | Adaptive hybrid-routing prototype: KDA vs exact attention fallback | S | #26, #35, #36, #33, #37 (results gate) |
+| #34 | Phase 4 results report with pre-registered metrics and honest negatives | S | #28, #38 |
+
+## Systems and cross-domain cards (no epic)
+
+| Issue | Title | Size | Blocked by |
+|---|---|---|---|
+| #41 | Benchmark chunkwise DPLR against FLA Triton kernels | — | nothing (DPLR reference merged); deferred until a GPU runner is available, per repo standards |
+| #42 | Profile FP8 block-scaled state caching over 10^5+ token horizons | — | #41 (shared benchmark harness) |
+| #40 | Lyapunov-guided meta-controller for channel-wise decay adaptation | — | external: neurons-adaptive-controllers continuous-time SSM reformulation |
+
 ## Standalone (no epic)
 
 | Issue | Title | Size | Blocked by |
