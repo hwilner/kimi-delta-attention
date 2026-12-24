@@ -34,11 +34,27 @@ def test_checklist_is_linked_from_contributing():
     )
 
 
-def test_checklist_records_stack_scope():
-    """The two pre-existing files the stack touches must stay documented."""
+def _stack_scope_section():
+    """The checklist's ``## What the stack changes`` section."""
     text = _text()
-    for needle in ("docs/PROJECT.md", "kda/__init__.py", "kda.variants"):
-        assert needle in text, f"checklist dropped the {needle!r} scope note"
+    m = re.search(r"^## What the stack changes\n(.*?)(?=^## |\Z)", text, re.S | re.M)
+    assert m, "checklist lost its '## What the stack changes' section"
+    return m.group(1)
+
+
+def test_checklist_records_stack_scope():
+    """All pre-existing files the stack touches must stay documented in the
+    stack-scope section (not merely mentioned elsewhere in the checklist)."""
+    section = _stack_scope_section()
+    assert "three pre-existing files" in section, (
+        "checklist still describes the wrong number of pre-existing stack files"
+    )
+    for needle in ("docs/PROJECT.md", "kda/__init__.py", "CONTRIBUTING.md", "kda.variants"):
+        assert needle in section, f"checklist dropped the {needle!r} scope note"
+    assert "main has not touched" not in section, (
+        "checklist still claims main leaves docs/PROJECT.md untouched; "
+        "current main edits the board file"
+    )
 
 
 def test_checklist_names_followups_while_pending():
@@ -47,7 +63,16 @@ def test_checklist_names_followups_while_pending():
         pytest.skip("rebase has landed; the follow-up section is rewritten")
     text = _text()
     assert PENDING_MARKER in text, "checklist lost its PENDING status line"
-    for needle in ("benchmark.py", "pyproject.toml", "0.2.0", "test_packaging.py"):
+    for needle in (
+        "benchmark.py",
+        "pyproject.toml",
+        "0.2.0",
+        "test_packaging.py",
+        "docs/PROJECT.md",
+        "CONTRIBUTING.md",
+        "KDADPLRChunkwise",
+        "BlockScaledFP8State",
+    ):
         assert needle in text, f"checklist dropped the {needle!r} follow-up"
 
 
@@ -75,6 +100,27 @@ def test_benchmark_example_indexed_when_present():
             "examples/benchmark.py exists but is not indexed in "
             "examples/README.md — see docs/REBASE_CHECKLIST.md follow-up 1"
         )
+
+
+
+def test_checklist_records_current_main_docs_overlap():
+    """Pre-rebase guard for the 2026-12-24 main movement: the checklist must
+    record that current main now overlaps docs/PROJECT.md and adds
+    docs/RESULTS.md, so maintainers do not apply the older take-ours guidance."""
+    if CHUNKWISE.exists():
+        pytest.skip("rebase has landed; the overlap section is rewritten")
+    text = _text()
+    m = re.search(r"^## What main changed .*?\n(.*?)(?=^## |\Z)", text, re.S | re.M)
+    assert m, "checklist lost its 'What main changed' section"
+    section = m.group(1)
+    for needle in (
+        "docs/PROJECT.md",
+        "`docs/RESULTS.md` at `e86f971`",
+        "README.md",
+        "semantic 3-way merge",
+        "`CONTRIBUTING.md`: main extends the CI-equivalent bullet",
+    ):
+        assert needle in section, f"checklist dropped the current-main {needle!r} note"
 
 
 def _merge_order_section():
