@@ -1,6 +1,6 @@
 # Rebase checklist: Phase 4 PR stack
 
-The Phase 4 / standalone work is a chain of stacked PRs (#39, #43–#70), each
+The Phase 4 / standalone work is a chain of stacked PRs (#39, #43–#71), each
 branched from the previous PR's branch while `main` kept moving. This file is
 the merge-time companion: it records what the stack touches, what `main`
 changed underneath it, and the follow-ups that must land together with the
@@ -22,6 +22,18 @@ still `87f08f4`, and the PR added since — #70 (#69's merge-order row + the
 Lands-column live-card guard) — is likewise docs/tests-only, so the scope
 statement continues to hold (stack tip `b082a3b`).
 
+Re-verified on 2026-12-24 (stack tip `35a56f1` vs `main` `e86f971`): `main`
+has moved past `87f08f4` for the first time since this checklist was written.
+The new main-side changes are documentation-only (`README.md`,
+`docs/PROJECT.md`, and new `docs/RESULTS.md`), but `docs/PROJECT.md` now
+overlaps a file the stack edits, so the old "take the stack's version" board
+guidance no longer holds. A rehearsal merge of `main` + the stack produced
+line-level conflicts in `CONTRIBUTING.md` and `docs/PROJECT.md` (both
+resolvable; `kda/__init__.py` still merges cleanly). With those two files
+resolved, the combined tree ran 321 passed / 7 failed / 1 skipped: the known
+benchmark-index, version-metadata, and checklist-pending tripwires, plus the
+API-reference guard noticing main's four new public exports.
+
 Status: PENDING — this tree does not yet contain main's chunkwise/precision/
 benchmark work (`kda/chunkwise.py` is absent). When the rebase lands, update
 this status and tick the follow-ups below; `tests/test_rebase_checklist.py`
@@ -29,15 +41,18 @@ enforces it.
 
 ## What the stack changes
 
-Only two pre-existing files — everything else in the stack is newly added:
+Only three pre-existing files — everything else in the stack is newly added:
 
-- `docs/PROJECT.md` — board rows marked in progress. `main` has not touched
-  this file since the stack root; take the stack's version.
+- `docs/PROJECT.md` — Phase 4 and standalone board rows marked in progress,
+  plus links to the examples index and checked-in Phase 4 report. `main` now
+  edits this file too (see below), so do not blindly take either side.
 - `kda/__init__.py` — adds the `kda.variants` re-exports
   (`DeltaMemoryOutput`, `DeltaMemoryVariant`, `available_variants`,
   `create_variant`). Purely additive.
+- `CONTRIBUTING.md` — adds the bullet linking this rebase checklist. Main
+  edits the adjacent CI-equivalent bullet, so merge both changes.
 
-## What main changed since the stack root (b7f7356 → 87f08f4)
+## What main changed since the stack root (b7f7356 → e86f971)
 
 - New modules: `kda/chunkwise.py` (exact chunkwise DPLR parallel form) and
   `kda/precision.py` (block-scaled FP8 state utilities).
@@ -51,14 +66,30 @@ Only two pre-existing files — everything else in the stack is newly added:
 - `setup.py`: rewritten to read the distribution version dynamically from
   `kda/__init__.py`, making the package `__init__` the single source of
   truth (the 0.1.0/0.2.0 drift between the two files motivated this).
-- `CONTRIBUTING.md`, `README.md`, `docs/METHODS.md`, `docs/TESTING.md`,
-  `kda/attention.py`, `kda/core.py`, `tests/test_attention.py`,
-  `tests/test_kda_core.py`: main-side edits only — the stack never touches
-  these files, so they merge by taking main's version.
+- `README.md`, `docs/METHODS.md`, `docs/TESTING.md`, `kda/attention.py`,
+  `kda/core.py`, `tests/test_attention.py`, `tests/test_kda_core.py`:
+  main-side edits only — the stack never touches these files, so they merge
+  by taking main's version.
+- `CONTRIBUTING.md`: main extends the CI-equivalent bullet to mention
+  `.github/workflows/ci.yml`; the stack adds the adjacent checklist bullet.
+  The lines are close enough to require a small manual merge.
+- `README.md` at `e86f971`: new Introduction, Extended Introduction,
+  Materials and Methods, and Results sections pointing to
+  `docs/INTRODUCTION.md` and `docs/RESULTS.md`. The stack does not touch
+  `README.md`.
+- `docs/RESULTS.md` at `e86f971`: new paper-style, human-curated results
+  register. No file-level conflict; the stack's `docs/PHASE4_RESULTS.md`
+  remains the generated Phase 4 experiment report.
+- `docs/PROJECT.md` at `e86f971`: main adds its own Phase 4 epic table and
+  the systems/cross-domain cards #41/#42/#40. This overlaps the stack's
+  Phase 4 board edits, so the rebase needs a semantic 3-way merge: keep
+  main's owner-tracked intro/cadence and systems cards, keep the stack's
+  in-progress statuses and examples/report links, and reconcile dependency
+  wording deliberately.
 
 ## Merge order
 
-Merge the stack oldest-first (#39, then #43 through #70). Each PR's base is
+Merge the stack oldest-first (#39, then #43 through #71). Each PR's base is
 the previous PR's branch, so after every merge the next PR must be
 re-targeted onto the new tip (or the remaining chain rebased in one pass).
 There are no PRs numbered #40–#42 in the chain — it goes #39 → #43.
@@ -94,6 +125,7 @@ There are no PRs numbered #40–#42 in the chain — it goes #39 → #43.
 | #68 | `research/phase4-checklist-pr67-row-coverage-guard` | merge-order row for #67 + board-to-map coverage guard |
 | #69 | `research/phase4-checklist-pr68-row-branch-unique` | merge-order row for #68 + branch-uniqueness guard |
 | #70 | `research/phase4-checklist-pr69-row-lands-guard` | merge-order row for #69 + Lands-column live-card guard |
+| #71 | `research/phase4-checklist-pr70-row-slug-match` | merge-order row for #70 + branch-slug match guard |
 
 New stacked PRs should append their row here so the map stays current. Every
 issue the board marks "(in progress)" must be named in the "Lands" column of
@@ -129,3 +161,12 @@ fix the code, not the guard.
    tree adds main's chunkwise/precision/packaging tests on top of the
    stack's, so the count grows on both sides.
 5. **Update this checklist** — clear the PENDING marker and tick the items.
+6. **Merge the new documentation overlaps.** Resolve `docs/PROJECT.md` as a
+   semantic 3-way board merge (main's Phase 4 intro/cadence and systems cards
+   + the stack's in-progress statuses and report/index links), resolve
+   `CONTRIBUTING.md` by keeping both the CI-workflow sentence and this
+   checklist's bullet, and take main's `README.md`/`docs/RESULTS.md` changes.
+7. **Document main's new public exports.** The merged rehearsal fails
+   `tests/test_api_reference.py::test_api_reference_documents_all_top_level_exports`
+   until `docs/API_REFERENCE.md` covers `KDADPLRChunkwise`,
+   `chunkwise_dplr_forward`, `BlockScaledFP8State`, and `stochastic_round`.
