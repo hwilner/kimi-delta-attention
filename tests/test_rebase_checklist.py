@@ -328,3 +328,32 @@ def test_maintenance_rows_describe_their_branch_slug():
         "table — the self-referential row convention changed, so this guard "
         "silently checks nothing"
     )
+
+
+def test_maintenance_rows_append_their_immediate_predecessor():
+    """Chain invariant for maintenance rows: a row whose branch is
+    ``research/…-prNN-row-…`` belongs to the PR that appends the merge-order
+    row for #NN, and the stack advances one PR at a time, so the row's own PR
+    number must be exactly NN + 1. A larger gap means a maintenance PR was
+    skipped (its row never appended) or two rows were folded into one PR; a
+    smaller gap (NN >= the row's PR) means the table references a PR that did
+    not exist yet when the row was written. The prose-range and contiguity
+    guards pin the table as a whole; this guard pins the per-row step size."""
+    rows = _merge_order_full_rows()
+    assert rows, "merge-order table has no PR rows"
+    checked = 0
+    for pr, branch, _lands in rows:
+        marker = re.search(r"-pr(\d+)-row(?:-|$)", branch)
+        if not marker:
+            continue
+        checked += 1
+        nn = int(marker.group(1))
+        assert pr == nn + 1, (
+            f"merge-order row for #{pr} is carried by branch {branch!r}, "
+            f"which names #{nn}: expected NN = {pr - 1} — each maintenance "
+            "PR appends the row of its immediate predecessor"
+        )
+    assert checked, (
+        "no research/*-prNN-row-* maintenance branches in the merge-order "
+        "table — the per-row step-size guard silently checks nothing"
+    )
