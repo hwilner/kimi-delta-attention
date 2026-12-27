@@ -287,6 +287,37 @@ def _merge_order_full_rows():
     return rows
 
 
+def test_maintenance_branch_slugs_are_non_empty_and_descriptive():
+    """A maintenance branch must carry a real feature slug after
+    ``-prNN-row-``. Without that check, a copy-pasted branch such as
+    ``research/phase4-checklist-pr74-row`` would pass the row/slug guards
+    vacuously (there are no descriptive words to cross-check), while telling
+    maintainers nothing about the guard the branch carries."""
+    rows = _merge_order_full_rows()
+    assert rows, "merge-order table has no PR rows"
+    checked = 0
+    for pr, branch, _lands in rows:
+        marker = re.search(r"-pr(\d+)-row(?:-|$)", branch)
+        if not marker:
+            continue
+        checked += 1
+        slug = branch[marker.end() :]
+        assert slug, (
+            f"maintenance branch for row #{pr} stops at '-row-': add a "
+            "short slug naming the guard the branch carries"
+        )
+        words = [w for w in re.split(r"[^a-z0-9]+", slug.lower()) if len(w) >= 4]
+        descriptive = [w for w in words if w != "guard"]
+        assert descriptive, (
+            f"maintenance branch for row #{pr} has no descriptive slug beyond "
+            f"'guard': {branch!r}"
+        )
+    assert checked, (
+        "no research/*-prNN-row-* maintenance branches in the merge-order "
+        "table — the descriptive-slug guard silently checks nothing"
+    )
+
+
 def test_maintenance_rows_describe_their_branch_slug():
     """Self-referential maintenance rows: a branch named
     ``research/phase4-checklist-prNN-row-<slug>`` belongs to the PR that
