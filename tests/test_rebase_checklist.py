@@ -388,3 +388,23 @@ def test_maintenance_rows_append_their_immediate_predecessor():
         "no research/*-prNN-row-* maintenance branches in the merge-order "
         "table — the per-row step-size guard silently checks nothing"
     )
+
+
+def test_merge_order_rows_reference_only_earlier_numbers():
+    """No merge-order row may reference, in its Lands cell, a PR or issue
+    number greater than or equal to its own: rows are appended in merge
+    order, so when a row was written the referenced card did not exist yet
+    (and a self-reference would be meaningless). A forward reference means
+    the row was copy-pasted from a later PR or the table was edited out of
+    order. The live-card guard already checks that referenced cards exist
+    on the board; this guard checks the direction of the reference."""
+    rows = _merge_order_full_rows()
+    assert rows, "merge-order table has no PR rows"
+    for pr, _branch, lands in rows:
+        forward = sorted({int(n) for n in re.findall(r"#(\d+)", lands) if int(n) >= pr})
+        assert not forward, (
+            f"merge-order row for #{pr} references {forward} in its Lands "
+            f"cell {lands!r}, which did not exist yet when the row was "
+            "appended — rows are written in merge order and cannot name "
+            "later PRs (or themselves)"
+        )
