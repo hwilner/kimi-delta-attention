@@ -1,6 +1,6 @@
 # Rebase checklist: Phase 4 PR stack
 
-The Phase 4 / standalone work is a chain of stacked PRs (#39, #43–#74), each
+The Phase 4 / standalone work is a chain of stacked PRs (#39, #43–#75), each
 branched from the previous PR's branch while `main` kept moving. This file is
 the merge-time companion: it records what the stack touches, what `main`
 changed underneath it, and the follow-ups that must land together with the
@@ -42,7 +42,10 @@ guard) — is likewise docs/tests-only, so the scope statement continues to hold
 (stack tip `9c11a36`). Re-verified once more on 2026-12-30: `main` is still
 `e86f971`, and the PR added since — #74 (#73's merge-order row + the
 non-empty slug guard) — is likewise docs/tests-only, so the scope statement
-continues to hold (stack tip `9e22118`).
+continues to hold (stack tip `9e22118`). Re-verified once more on 2027-01-02:
+`main` is still `e86f971`, and the PR added since — #75 (#74's merge-order
+row + the no-forward-refs guard) — is likewise docs/tests-only, so the scope
+statement continues to hold (stack tip `266c9f4`).
 
 Status: PENDING — this tree does not yet contain main's chunkwise/precision/
 benchmark work (`kda/chunkwise.py` is absent). When the rebase lands, update
@@ -99,7 +102,7 @@ Only three pre-existing files — everything else in the stack is newly added:
 
 ## Merge order
 
-Merge the stack oldest-first (#39, then #43 through #74). Each PR's base is
+Merge the stack oldest-first (#39, then #43 through #75). Each PR's base is
 the previous PR's branch, so after every merge the next PR must be
 re-targeted onto the new tip (or the remaining chain rebased in one pass).
 There are no PRs numbered #40–#42 in the chain — it goes #39 → #43.
@@ -139,6 +142,7 @@ There are no PRs numbered #40–#42 in the chain — it goes #39 → #43.
 | #72 | `research/phase4-checklist-pr71-row-main-overlap` | merge-order row for #71 + current-main overlap docs/guards |
 | #73 | `research/phase4-checklist-pr72-row-predecessor-guard` | merge-order row for #72 + per-row predecessor guard |
 | #74 | `research/phase4-checklist-pr73-row-non-empty-slug-guard` | merge-order row for #73 + non-empty slug guard |
+| #75 | `research/phase4-checklist-pr74-row-no-forward-refs-guard` | merge-order row for #74 + no-forward-refs guard |
 
 New stacked PRs should append their row here so the map stays current. Every
 issue the board marks "(in progress)" must be named in the "Lands" column of
@@ -148,10 +152,14 @@ board card, each row must name a branch distinct from every other row, a
 self-referential maintenance row (branch `…-prNN-row-…`) must say "merge-order
 row for #NN", carry a non-empty descriptive branch slug, and describe what that
 slug names; NN must be the row's own PR number minus one (each maintenance PR
-appends its immediate predecessor's row), and no row may reference a PR or
+appends its immediate predecessor's row), no row may reference a PR or
 issue number greater than or equal to its own in its Lands cell (the table
-grows in merge order, so a forward or self reference cannot exist yet) —
-`tests/test_rebase_checklist.py` enforces all six.
+grows in merge order, so a forward or self reference cannot exist yet), and
+the dated verification notes at the top of this file must appear in
+chronological (non-decreasing) order (they are the audit trail of
+main-movement checks, so an out-of-order note means one was pasted into the
+wrong paragraph) —
+`tests/test_rebase_checklist.py` enforces all seven.
 
 ## Follow-ups that land with the rebase
 

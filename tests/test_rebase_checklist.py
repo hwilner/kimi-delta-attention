@@ -408,3 +408,31 @@ def test_merge_order_rows_reference_only_earlier_numbers():
             "appended — rows are written in merge order and cannot name "
             "later PRs (or themselves)"
         )
+
+
+def test_verification_notes_are_chronological():
+    """The dated verification notes at the top of the checklist are the
+    audit trail of main-movement checks: each maintenance slice re-verifies
+    that ``main`` has not moved (or records the movement), and notes are
+    appended over time. They must therefore appear in chronological
+    (non-decreasing) order — an out-of-order note means one was pasted into
+    the wrong paragraph, which would mislead the maintainer about which
+    stack tip was checked against which main."""
+    flat = re.sub(r"\s+", " ", _text())
+    dates = [
+        m.group(1)
+        for m in re.finditer(
+            r"\b(?:re-)?verified\b[^.]*?\bon\s+(\d{4}-\d{2}-\d{2})",
+            flat,
+            re.IGNORECASE,
+        )
+    ]
+    assert len(dates) >= 2, (
+        "checklist lost its dated verification notes — the chronological "
+        "guard silently checks nothing"
+    )
+    assert dates == sorted(dates), (
+        f"verification notes are out of order: {dates} — notes are "
+        "appended over time, so a later date must never precede an "
+        "earlier one"
+    )
